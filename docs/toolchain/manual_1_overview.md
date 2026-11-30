@@ -4,8 +4,8 @@
 
 # 1. Toolchain Overview
 
-**2026-06**
-**Toolchain v0.33.1**
+**2026-11**
+**Toolchain v0.34.0**
 
 ## 1.1. Introduction
 
@@ -20,22 +20,24 @@ In this document, you'll learn:
 
 **Major changes of the current version**
 
-* **[v0.33.1]**
-    * Improve LayerNorm decomposition performance.
-    * Improve handling for models that reuse weights across multiple operators.
-    * Improve constant folding reliability.
-    * Improve example scripts for easy platform switching.
-    * Support ReduceMean fusion when `keepdims` is set to 0.
-* **[v0.33.0]**
-    * Update TopK and Split node support.
-    * Improve per-channel radix handling for Mul nodes.
-    * Add warnings for models that may be sensitive to large value ranges or Sigmoid quantization.
-    * Fix Clip handling when the maximum value is set to `FLT_MAX`.
-    * Fix Slice and Concat handling for additional slicing patterns.
-    * Fix KL730 CPU execution for Mod nodes with constant inputs.
-    * Add a ktc warning for workflows with multiple BIE inputs.
-    * Add license information to kneronnxopt.
-    * Minor bug fixes.
+* **[v0.34.0]**
+  * **Default conda environment is changed to `python3.13`.**
+    * The environment `base` remains the same as before for previous platforms (520, 530, 630, 720) compatibility.
+    * The environment `onnx1.13` is redirected to `python3.13` for new platforms (730).
+  * **Default environment (`python3.13`) package versions are upgraded.**
+    * Python 3.13.18
+    * ONNX 1.21.0
+    * ONNX Runtime 1.27.0
+    * TensorFlow 2.21.0
+    * NumPy 2.5.0
+    * PyTorch 2.12.1-cpu
+  * **Default ONNX opset version is changed to 26 in the default conda environment (`python3.13`).**
+  * Added conversion of single-input permutation Einsum operators to Transpose in kneronnxopt.
+  * Improved float16 handling and fixed constant folding and shape handling for Squeeze, Expand, and DequantizeLinear in kneronnxopt.
+  * Strengthened kneronnxopt model validation and error reporting for unsupported operators and model features.
+  * Fixed cycle estimation in the IP evaluator.
+  * Fixed minor bugs in the compiler.
+  * Fixed knerex incomplete handling of custom alpha and beta parameters when generating hardware lookup tables (LUTs) for HardSigmoid.
 
 ## 1.2. Workflow Overview
 
