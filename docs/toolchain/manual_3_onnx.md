@@ -4,19 +4,19 @@ Our toolchain utilities take ONNX files as inputs. The ONNX workflow is mainly a
 
 ## 3.1. Model Conversion and Optimization
 
-The conversion tools are different for different onnx versions. The environment is managed by miniconda. Current default environment is `onnx1.13`. It supports ONNX opset up to 18.
+The conversion tools are different for different onnx versions. The environment is managed by miniconda. The default environment for 730 is `python3.13`. It includes ONNX 1.21.0 (opset 26).
 
-There is also a `base` environment which is the default environment for the toolchain before v0.25.0. This `base` environment supports opset 8 to 12. It is not recommended to use this environment for new models. But if you have a model using those opsets, you can still use this environment. The following documents are all based on the `onnx1.13` environment. If you are using the `base` environment, please check the [ONNX Converters](appendix/converters.md) for the API usage. **`base` environment DOES NOT support 730 toolchain.**
+There is also a `base` environment which is the default environment for the toolchain before v0.25.0. This `base` environment supports opset 8 to 12. It is not recommended to use this environment for new models. But if you have a model using those opsets, you can still use this environment. Use `conda activate base` for platforms 520, 530, 630 and 720. If you are using the `base` environment, please check the [ONNX Converters](appendix/converters.md) for the API usage. **`base` environment DOES NOT support 730 toolchain.**
 
 ### 3.1.1. Convert models to ONNX
 
-We do not provide model conversion tools from other frameworks to ONNX in the `onnx1.13` environment due to the huge efforts needed to keep up with the updates of various frameworks. Instead, we highly recommend you to use the official conversion tools from the framework you are using or other mature open source tools. For example, if you are using Pytorch, you can use the `torch.onnx.export` API to convert your model to ONNX. If you are using Tensorflow, you can use the `tf2onnx` tool to convert your model to ONNX.
+We do not provide model conversion tools from other frameworks to ONNX in the `python3.13` environment due to the huge efforts needed to keep up with the updates of various frameworks. Instead, we highly recommend you to use the official conversion tools from the framework you are using or other mature open source tools. For example, if you are using Pytorch, you can use the `torch.onnx.export` API to convert your model to ONNX. If you are using Tensorflow, you can use the `tf2onnx` tool to convert your model to ONNX.
 
 ### 3.1.2. ONNX Optimization
 
 We provide a general ONNX optimize API. We strongly recommend that all ONNX models, including the onnx generated from other conversion tools, should pass this API before going into the next section. This general onnx optimization API would modify the onnx graph to fit the toolchain and Kneron hardware specification. The optimization includes: inferencing internal value_info shapes, fusing consecutive operators, eliminating do-nothing operators, replacing high-cost operators with low-cost operators, etc..
 
-> This ONNX optimizer is for the default `onnx1.13` environment. If you are using the `base` environment, please check [ONNX Converter](appendix/converters.md).
+> This ONNX optimizer is for the default `python3.13` environment. If you are using the `base` environment, please check [ONNX Converter](appendix/converters.md).
 
 Here is the detailed ONNX optimization API:
 
@@ -66,7 +66,7 @@ optimized_m = kneronnxopt.optimize(input_m, skip_fuse_qkv=True)
 
 In this line of python code, `kneronnxopt.optimize` is the function that takes an onnx object and optimize it. The return value `optimized_m` is the optimized onnx object.
 
-The previous `onnx2onnx_flow` API is also available in the `onnx1.13` environment. It is a wrapper of the `kneronnxopt.optimize` API. But not all the previous options are available in the `onnx1.13` environment. We recommend you to use the `kneronnxopt.optimize` API instead of the `onnx2onnx_flow` API.
+The previous `onnx2onnx_flow` API is also available in the `python3.13` environment. It is a wrapper of the `kneronnxopt.optimize` API. But not all the previous options are available in the `python3.13` environment. We recommend you to use the `kneronnxopt.optimize` API instead of the `onnx2onnx_flow` API.
 
 ```python
 #[API]
@@ -154,11 +154,13 @@ bie file path. This configuration currently is only for advanced users. Please l
 `compiler_config_path` is used to specify the configuration for batch compiling. This configuration currently is only for
 advanced users. Please leave it to `None`.
 
-For this example, we create the MobileNet V2 ModelConfig with the following python code:
+The 720 example in this section and chapters 4 and 5 uses the bundled MobileNet V2 model. Run `conda activate base` in the shell, then start Python in that environment.
 
 ```python
+import ktc
+
 platform = "720"
-km = ktc.ModelConfig(32769, "8b28", platform, onnx_model=optimized_m)
+km = ktc.ModelConfig(32769, "8b28", platform, onnx_path="/workspace/examples/mobilenetv2/mobilenetv2_zeroq.origin.onnx")
 ```
 
 `evaluate` is class function of the `ktc.ModelConfig`.
@@ -214,7 +216,7 @@ Here we are using the onnx as the input model. But it also can take bie file and
 The python code would be like:
 
 ```python
-inf_results = ktc.kneron_inference(input_data, onnx_file="/workspace/examples/mobilenetv2/mobilenetv2_zeroq.origin.onnx", input_names=["images"])
+inf_results = ktc.kneron_inference(input_data, onnx_file="/workspace/examples/mobilenetv2/mobilenetv2_zeroq.origin.onnx", input_names=["images"], platform=int(platform))
 ```
 
 In the code above, `inf_results` is a list of result data. `onnx_file` is the path to the input onnx. `input_data` is a list of input data after preprocess. It should be the same shape as in the onnx. The `input_names` is a list of string mapping the input data to specific input on the graph using the sequence. **Note that the input should have the same shape as in the onnx (usually NCHW for image inputs).**
@@ -234,7 +236,7 @@ def preprocess(input_file):
     return img_data
 
 input_data = [preprocess("/workspace/examples/mobilenetv2/images/000007.jpg")]
-inf_results = ktc.kneron_inference(input_data, onnx_file="/workspace/examples/mobilenetv2/mobilenetv2_zeroq.origin.onnx", input_names=["images"])
+inf_results = ktc.kneron_inference(input_data, onnx_file="/workspace/examples/mobilenetv2/mobilenetv2_zeroq.origin.onnx", input_names=["images"], platform=int(platform))
 ```
 
 Since we want to focus on the toolchain usage here, we do not provide any postprocess. In reality, you may want to have your own postprocess function in Python, too.
@@ -299,10 +301,11 @@ Yes, we provide a command line tool for both model optimization and evaluation. 
 Here is an example command line usage for model optimization and evaluation:
 
 ```bash
+conda activate python3.13
 python -m ktc.opt_and_eval 730 /workspace/examples/mobilenetv2/mobilenetv2_zeroq.origin.onnx
 ```
 
-The first parameter is the platform, which should be one of "520", "720", "530", "630", "730". The second parameter is the path to the input onnx file. The optimized onnx file would be saved in the same folder as the input onnx file with suffix `.opt.onnx` by default. The evaluation report would be saved in `/data/kneron_flow ` with the filename `model_fx_report.html` by default.
+The first parameter is the platform, which should be one of "520", "720", "530", "630", "730". The second parameter is the path to the input onnx file. The optimized onnx file would be saved in the same folder as the input onnx file with suffix `.opt.onnx` by default. The evaluation report would be saved in `/data1/kneron_flow` with the filename `model_fx_report.html` by default.
 
 You can use `-o` or `--optimizer-only` to only run the optimization step without evaluation. You can use `-e` or `--evaluator-only` to only run the evaluation step without optimization. It also supports bie file as input which only runs the evaluation step.
 

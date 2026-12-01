@@ -4,7 +4,7 @@
 
 ## 2.1. System requirements
 
-1. **Hardware**: Minimum quad-core CPU, 4GB RAM and 6GB free disk space.
+1. **Hardware**: Minimum quad-core CPU, 4GB RAM. The Docker image is approximately 14.2 GB. Allow additional disk space for model files and compilation outputs.
 2. **Operating system**: Window 10 x64 version 1903 or higher with build 18362 or higher. Ubuntu 16.04 x64 or higher.
 Other OS which can run docker later than 19.03 may also work. But they are not tested. Please take the risk yourself.
 3. **Docker**: Docker Desktop later than 19.03. Here is a [link](https://www.docker.com/products/docker-desktop) to
@@ -31,15 +31,13 @@ All the following steps are on the command line. Please make sure you have the a
 > You may need `sudo` to run the docker commands, which depends on your system configuration.
 
 
-You can use the following command to pull the latest toolchain docker.
+You can use the following command to pull the latest toolchain image.
 
 ```bash
 docker pull kneron/toolchain:latest
 ```
 
-Note that the latest toolchain version v0.29.0. You can find the version of the toolchain in
-`/workspace/version.txt` inside the docker. If you find your toolchain is earlier than that version, you may need to
-find the document from the [manual history](appendix/history.md).
+Check `/workspace/version.txt` inside the container for the installed toolchain version. Manuals for earlier releases are available in the [manual history](appendix/history.md).
 
 ## 2.3. Toolchain Docker Overview
 
